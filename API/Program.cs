@@ -19,6 +19,7 @@ builder.Services.AddControllers();
 
 // nämä kolme liitännäistä tarvitaan siihen, että swagger / OpenAPI-dokumentaatio toimii
 // automaattisesti
+builder.Services.AddScoped<IDogService, DogService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddControllers();
