@@ -13,4 +13,7 @@ public class Dog
 
     public int UserId { get; set; }
     public User? User {get; set; }
+
+    // List of trainings
+    public ICollection<TrainingLog> TrainingLogs { get; set ; } = [];
 }
