@@ -15,7 +15,7 @@ namespace API.Services
         }
     
 
-    // Find dog with id
+    // Finds dog with id
     public async Task<Dog> GetById(int id)
         {
             var dog = await _repository.Dogs.FirstOrDefaultAsync(d => d.Id == id);
@@ -28,6 +28,9 @@ namespace API.Services
 
         public async Task<Dog> Create(CreateDogReq req)
         {
+            // Checks dogs age before creating it
+            ValidAgeMonths(req.AgeMonths);
+
             var userExists = await _repository.Users.AnyAsync(u => u.Id == req.UserId);
             if (!userExists)
             {
@@ -40,7 +43,8 @@ namespace API.Services
                 AgeMonths = req.AgeMonths,
                 WeightKg = req.WeightKg,
                 ActivityLevel = req.ActivityLevel,
-                UserId = req.UserId
+                UserId = req.UserId,
+                AgeCategory = AgeCategory(req.AgeMonths)
 
             };
 
@@ -50,6 +54,9 @@ namespace API.Services
         }
         public async Task<Dog> Update(int id, CreateDogReq req)
         {
+            // Checks dogs age before updating it
+            ValidAgeMonths(req.AgeMonths);
+
             var dog = await GetById(id);
 
             dog.Name = req.Name;
@@ -57,6 +64,10 @@ namespace API.Services
             dog.WeightKg = req.WeightKg;
             dog.ActivityLevel = req.ActivityLevel;
             dog.UserId = req.UserId;
+            dog.AgeCategory = AgeCategory(req.AgeMonths);
+
+            
+            
 
             await _repository.SaveChangesAsync();
             return dog;
@@ -68,6 +79,36 @@ namespace API.Services
             var dog = await GetById(id);
             _repository.Dogs.Remove(dog);
             await _repository.SaveChangesAsync();
+        }
+
+        // Dogs age category in months
+        private static string AgeCategory(int ageMonths)
+        {
+            if (ageMonths < 12)
+            {
+                return "Puppy";
+            }
+            if (ageMonths < 24)
+            {
+                return "Junior";
+            }
+            if (ageMonths < 96)
+            {
+                return "Adult";
+            }
+            return "Senior";
+        }
+
+        // ITSELLE MUISTIIN: static void vs async Task
+        // -> static void: Tapahtuu heti muistissa ilman odottamista
+        // -> async Task: Tekee kyselyn tietokantaan, mikä vie aikaa -> Odotetaan await:lla
+        // Checks dogs age
+        private static void ValidAgeMonths(int ageMonths)
+        {
+            if(ageMonths <= 0)
+            {
+                throw new InvalidException("Age in months cannot be negative or 0");
+            }
         }
     }
 }

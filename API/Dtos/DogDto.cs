@@ -8,5 +8,6 @@ namespace API.Dtos
         public double WeightKg { get; set; }
         public required string ActivityLevel { get; set; }
         public int UserId { get; set; }
+        public string AgeCategory { get; set; } = string.Empty;
     }
 }

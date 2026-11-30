@@ -24,7 +24,8 @@ namespace API.Controllers
                 WeightKg = d.WeightKg,
                 AgeMonths = d.AgeMonths,
                 ActivityLevel = d.ActivityLevel,
-                UserId = d.UserId
+                UserId = d.UserId,
+                AgeCategory = d.AgeCategory
 
             });
 
@@ -45,7 +46,8 @@ namespace API.Controllers
                     WeightKg = dog.WeightKg,
                     AgeMonths = dog.AgeMonths,
                     ActivityLevel = dog.ActivityLevel,
-                    UserId = dog.UserId
+                    UserId = dog.UserId,
+                    AgeCategory = dog.AgeCategory
                     });
             }
             catch (NotFoundException e)
@@ -72,7 +74,8 @@ namespace API.Controllers
                         WeightKg = dog.WeightKg,
                         AgeMonths = dog.AgeMonths,
                         ActivityLevel = dog.ActivityLevel,
-                        UserId = dog.UserId
+                        UserId = dog.UserId,
+                        AgeCategory = dog.AgeCategory
                     });
             }
             catch(NotFoundException e)
@@ -100,7 +103,8 @@ namespace API.Controllers
                     WeightKg = dog.WeightKg,
                     AgeMonths = dog.AgeMonths,
                     ActivityLevel = dog.ActivityLevel,
-                    UserId = dog.UserId                    
+                    UserId = dog.UserId,
+                    AgeCategory = dog.AgeCategory                    
                 });
             }
             catch (NotFoundException e)

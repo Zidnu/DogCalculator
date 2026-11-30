@@ -9,6 +9,9 @@ public class Dog
     public int AgeMonths { get; set; }
     public double WeightKg { get; set; }
     public required string ActivityLevel { get; set; }
+    // MUISTIIN ITSELLE: string.Empty
+    // -> null:n välttäminen -> Virheen välttäminen -> Alustettu oletusarvoksi merkkijono ""
+    public string AgeCategory { get; set; } = string.Empty;
 
 
     public int UserId { get; set; }
@@ -16,4 +19,6 @@ public class Dog
 
     // List of trainings
     public ICollection<TrainingLog> TrainingLogs { get; set ; } = [];
+
+    
 }

@@ -27,6 +27,10 @@ namespace API.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("AgeCategory")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("AgeMonths")
                         .HasColumnType("INTEGER");
 
