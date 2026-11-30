@@ -42,7 +42,7 @@ namespace API.Services
                 Name = req.Name,
                 AgeMonths = req.AgeMonths,
                 WeightKg = req.WeightKg,
-                ActivityLevel = req.ActivityLevel,
+                ActivityLevel = CheckActivityLevel(req.AgeMonths),
                 UserId = req.UserId,
                 AgeCategory = AgeCategory(req.AgeMonths)
 
@@ -62,7 +62,7 @@ namespace API.Services
             dog.Name = req.Name;
             dog.AgeMonths = req.AgeMonths;
             dog.WeightKg = req.WeightKg;
-            dog.ActivityLevel = req.ActivityLevel;
+            dog.ActivityLevel = CheckActivityLevel(req.AgeMonths);
             dog.UserId = req.UserId;
             dog.AgeCategory = AgeCategory(req.AgeMonths);
 
@@ -109,6 +109,28 @@ namespace API.Services
             {
                 throw new InvalidException("Age in months cannot be negative or 0");
             }
+        }
+
+        // Checks dogs activity level
+        // 1 = Puppy, not in training
+        // 2 = Is on sick leave
+        // 3 = In training
+        // 4 = Senior, lightened training
+        private static int CheckActivityLevel(int AgeMonths, bool isOnSickLeave = false)
+        {
+            if (isOnSickLeave)
+            {
+                return 2;
+            }
+            if (AgeMonths < 12)
+            {
+                return 1;
+            }
+            if (AgeMonths >= 96)
+            {
+                return 4;
+            }
+            return 3;
         }
     }
 }

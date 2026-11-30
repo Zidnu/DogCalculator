@@ -8,7 +8,7 @@ public class Dog
     public required string Name {get; set; }
     public int AgeMonths { get; set; }
     public double WeightKg { get; set; }
-    public required string ActivityLevel { get; set; }
+    public int ActivityLevel { get; set; }
     // MUISTIIN ITSELLE: string.Empty
     // -> null:n välttäminen -> Virheen välttäminen -> Alustettu oletusarvoksi merkkijono ""
     public string AgeCategory { get; set; } = string.Empty;

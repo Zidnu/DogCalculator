@@ -23,9 +23,8 @@ namespace API.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("ActivityLevel")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("ActivityLevel")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("AgeCategory")
                         .IsRequired()
