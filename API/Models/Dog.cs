@@ -12,6 +12,7 @@ public class Dog
     // MUISTIIN ITSELLE: string.Empty
     // -> null:n välttäminen -> Virheen välttäminen -> Alustettu oletusarvoksi merkkijono ""
     public string AgeCategory { get; set; } = string.Empty;
+    public bool IsOnSickLeave { get; set; } = false;
 
 
     public int UserId { get; set; }

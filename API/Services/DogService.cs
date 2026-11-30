@@ -42,9 +42,10 @@ namespace API.Services
                 Name = req.Name,
                 AgeMonths = req.AgeMonths,
                 WeightKg = req.WeightKg,
-                ActivityLevel = CheckActivityLevel(req.AgeMonths),
+                ActivityLevel = CheckActivityLevel(req.AgeMonths, req.IsOnSickLeave),
                 UserId = req.UserId,
-                AgeCategory = AgeCategory(req.AgeMonths)
+                AgeCategory = AgeCategory(req.AgeMonths),
+                IsOnSickLeave = req.IsOnSickLeave
 
             };
 
@@ -62,12 +63,10 @@ namespace API.Services
             dog.Name = req.Name;
             dog.AgeMonths = req.AgeMonths;
             dog.WeightKg = req.WeightKg;
-            dog.ActivityLevel = CheckActivityLevel(req.AgeMonths);
+            dog.ActivityLevel = CheckActivityLevel(req.AgeMonths, req.IsOnSickLeave);
             dog.UserId = req.UserId;
             dog.AgeCategory = AgeCategory(req.AgeMonths);
-
-            
-            
+            dog.IsOnSickLeave = req.IsOnSickLeave;
 
             await _repository.SaveChangesAsync();
             return dog;

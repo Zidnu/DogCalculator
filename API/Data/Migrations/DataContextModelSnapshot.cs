@@ -33,6 +33,9 @@ namespace API.Data.Migrations
                     b.Property<int>("AgeMonths")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsOnSickLeave")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");

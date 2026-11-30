@@ -9,5 +9,6 @@ namespace API.Dtos
         public int ActivityLevel { get; set; }
         public int UserId { get; set; }
         public string AgeCategory { get; set; } = string.Empty;
+        public bool IsOnSickLeave { get; set; } = false;
     }
 }

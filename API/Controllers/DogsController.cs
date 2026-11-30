@@ -75,7 +75,8 @@ namespace API.Controllers
                         AgeMonths = dog.AgeMonths,
                         ActivityLevel = dog.ActivityLevel,
                         UserId = dog.UserId,
-                        AgeCategory = dog.AgeCategory
+                        AgeCategory = dog.AgeCategory,
+                        IsOnSickLeave = dog.IsOnSickLeave
                     });
             }
             catch(NotFoundException e)
@@ -104,7 +105,8 @@ namespace API.Controllers
                     AgeMonths = dog.AgeMonths,
                     ActivityLevel = dog.ActivityLevel,
                     UserId = dog.UserId,
-                    AgeCategory = dog.AgeCategory                    
+                    AgeCategory = dog.AgeCategory,
+                    IsOnSickLeave = dog.IsOnSickLeave                    
                 });
             }
             catch (NotFoundException e)
