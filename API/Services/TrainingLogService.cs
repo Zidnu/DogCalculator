@@ -10,6 +10,7 @@ namespace API.Services
 {
     public class TrainingLogService(DataContext _repository) : ITrainingLogService
     {
+        private const double MaxPuppyDistanceKm = 10.0;
         public async Task<IEnumerable<TrainingLog>> GetAll()
         {
             return await _repository.TrainingLogs.ToListAsync();

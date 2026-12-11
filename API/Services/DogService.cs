@@ -28,8 +28,9 @@ namespace API.Services
 
         public async Task<Dog> Create(CreateDogReq req)
         {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
             // Checks dogs age before creating it
-            ValidAgeMonths(req.AgeMonths);
+            ValidBirthDate(req.BirthDate, today);
 
             var userExists = await _repository.Users.AnyAsync(u => u.Id == req.UserId);
             if (!userExists)
@@ -37,14 +38,15 @@ namespace API.Services
                 throw new NotFoundException($"User {req.UserId} not found");
             }
 
+            var totalMonths = CalculateAgeMonths(req.BirthDate, today);
+
             var dog = new Dog
             {
                 Name = req.Name,
-                AgeMonths = req.AgeMonths,
+                BirthDate = req.BirthDate,
                 WeightKg = req.WeightKg,
-                ActivityLevel = CheckActivityLevel(req.AgeMonths, req.IsOnSickLeave),
+                ActivityLevel = CheckActivityLevel(totalMonths, req.IsOnSickLeave),
                 UserId = req.UserId,
-                AgeCategory = AgeCategory(req.AgeMonths),
                 IsOnSickLeave = req.IsOnSickLeave
 
             };
@@ -55,17 +57,18 @@ namespace API.Services
         }
         public async Task<Dog> Update(int id, CreateDogReq req)
         {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
             // Checks dogs age before updating it
-            ValidAgeMonths(req.AgeMonths);
+            ValidBirthDate(req.BirthDate, today);
 
             var dog = await GetById(id);
+            var totalMonths = CalculateAgeMonths(req.BirthDate, today);
 
             dog.Name = req.Name;
-            dog.AgeMonths = req.AgeMonths;
+            dog.BirthDate = req.BirthDate;
             dog.WeightKg = req.WeightKg;
-            dog.ActivityLevel = CheckActivityLevel(req.AgeMonths, req.IsOnSickLeave);
+            dog.ActivityLevel = CheckActivityLevel(totalMonths, req.IsOnSickLeave);
             dog.UserId = req.UserId;
-            dog.AgeCategory = AgeCategory(req.AgeMonths);
             dog.IsOnSickLeave = req.IsOnSickLeave;
 
             await _repository.SaveChangesAsync();
@@ -80,9 +83,37 @@ namespace API.Services
             await _repository.SaveChangesAsync();
         }
 
-        // Dogs age category in months
-        private static string AgeCategory(int ageMonths)
+
+        public static int CalculateAgeMonths(DateOnly birthDate, DateOnly? asOfDate = null)
         {
+            var today = asOfDate ?? DateOnly.FromDateTime(DateTime.UtcNow);
+            var months = (today.Year - birthDate.Year) * 12 + (today.Month - birthDate.Month);
+
+            if (today.Day < birthDate.Day)
+            {
+                months--;
+            }
+
+            return Math.Max(0, months);
+        }
+
+
+
+        public static (int Years, int Months) CalculateAgeYearsAndMonths(DateOnly birthDate, DateOnly? asOfDate = null)
+        {
+            var totalMonths = CalculateAgeMonths(birthDate, asOfDate);
+
+            return (totalMonths / 12, totalMonths % 12);
+        }
+
+
+
+
+        // Checks dogs category in months
+        public static string CheckAgeCategory(DateOnly birthDate, DateOnly? asOfDate = null)
+        {
+            var ageMonths = CalculateAgeMonths(birthDate, asOfDate);
+
             if (ageMonths < 12)
             {
                 return "Puppy";
@@ -102,11 +133,11 @@ namespace API.Services
         // -> static void: Tapahtuu heti muistissa ilman odottamista
         // -> async Task: Tekee kyselyn tietokantaan, mikä vie aikaa -> Odotetaan await:lla
         // Checks dogs age
-        private static void ValidAgeMonths(int ageMonths)
+        private static void ValidBirthDate(DateOnly birthDate, DateOnly today)
         {
-            if(ageMonths <= 0)
+            if(birthDate > today)
             {
-                throw new InvalidException("Age in months cannot be negative or 0");
+                throw new InvalidException("BirthDate cannot be in the future!");
             }
         }
 
@@ -131,5 +162,14 @@ namespace API.Services
             }
             return 3;
         }
+
+        public static string CheckActivityName(int ActivityLevel) => ActivityLevel switch
+        {
+            1 => "Puppy not in training",
+            2 => "On sick leave",
+            3 => "In training",
+            4 => "Senior, lightened training",
+            _ => "Unknown"
+        };
     }
 }

@@ -9,13 +9,13 @@ namespace API.Dtos
         [MinLength(1), MaxLength(80)]
         public required string Name { get; set; }
 
-        // Age in months
-        public int AgeMonths { get; set; }
+        // Birth date (YYYY-MM-DD)
+        public DateOnly BirthDate { get; set; }
 
         // Weight in kg
         public double WeightKg { get; set; }
 
-        // Activity level
+        // Activity level (service resolves automatically)
         public int ActivityLevel { get; set; }
 
         // User's ID for dog

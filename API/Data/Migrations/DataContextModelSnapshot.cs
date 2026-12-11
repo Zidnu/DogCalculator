@@ -26,12 +26,8 @@ namespace API.Data.Migrations
                     b.Property<int>("ActivityLevel")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("AgeCategory")
-                        .IsRequired()
+                    b.Property<DateOnly>("BirthDate")
                         .HasColumnType("TEXT");
-
-                    b.Property<int>("AgeMonths")
-                        .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsOnSickLeave")
                         .HasColumnType("INTEGER");

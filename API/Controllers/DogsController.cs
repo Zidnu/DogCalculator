@@ -1,8 +1,8 @@
 using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
+using API.Models;
+using API.Services;using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
@@ -11,22 +11,31 @@ namespace API.Controllers
 
     public class DogsController(IDogService _dogService) : ControllerBase
     {
+
         // GET api/dogs
         [HttpGet]
         public async Task<ActionResult<IEnumerable<DogDto>>> GetAll()
         {
             var dogs = await _dogService.GetAll();
 
-            var dtos = dogs.Select(d => new DogDto
+            var dtos = dogs.Select(d =>
             {
-                Id = d.Id,
-                Name = d.Name,
-                WeightKg = d.WeightKg,
-                AgeMonths = d.AgeMonths,
-                ActivityLevel = d.ActivityLevel,
-                UserId = d.UserId,
-                AgeCategory = d.AgeCategory
-
+                var (years, months) = DogService.CalculateAgeYearsAndMonths(d.BirthDate);
+            
+                return new DogDto
+                {
+                    Id = d.Id,
+                    Name = d.Name,
+                    BirthDate = d.BirthDate,
+                    AgeYears = years,
+                    AgeMonths = months,
+                    AgeCategory = DogService.CheckAgeCategory(d.BirthDate),
+                    WeightKg = d.WeightKg,
+                    ActivityLevel = d.ActivityLevel,
+                    ActivityName = DogService.CheckActivityName(d.ActivityLevel),
+                    UserId = d.UserId,
+                    IsOnSickLeave = d.IsOnSickLeave
+                };
             });
 
             return Ok(dtos);
@@ -39,16 +48,22 @@ namespace API.Controllers
             try
             {
                 var dog = await _dogService.GetById(id);
+                var (years, months) = DogService.CalculateAgeYearsAndMonths(dog.BirthDate);
 
-                return Ok(new DogDto { 
-                    Id = dog.Id, 
-                    Name = dog.Name,
-                    WeightKg = dog.WeightKg,
-                    AgeMonths = dog.AgeMonths,
-                    ActivityLevel = dog.ActivityLevel,
-                    UserId = dog.UserId,
-                    AgeCategory = dog.AgeCategory
-                    });
+                return Ok(new DogDto 
+                { 
+                Id = dog.Id,
+                Name = dog.Name,
+                BirthDate = dog.BirthDate,
+                AgeYears = years,
+                AgeMonths = months,
+                AgeCategory = DogService.CheckAgeCategory(dog.BirthDate),
+                WeightKg = dog.WeightKg,
+                ActivityLevel = dog.ActivityLevel,
+                ActivityName = DogService.CheckActivityName(dog.ActivityLevel),
+                UserId = dog.UserId,
+                IsOnSickLeave = dog.IsOnSickLeave
+                });
             }
             catch (NotFoundException e)
             {
@@ -63,6 +78,7 @@ namespace API.Controllers
             try
             {
                 var dog = await _dogService.Create(req);
+                var (years, months) = DogService.CalculateAgeYearsAndMonths(dog.BirthDate);
 
                 return CreatedAtAction(
                     nameof(GetById),
@@ -71,13 +87,16 @@ namespace API.Controllers
                     {
                         Id = dog.Id,
                         Name = dog.Name,
+                        BirthDate = dog.BirthDate,
+                        AgeYears = years,
+                        AgeMonths = months,
+                        AgeCategory = DogService.CheckAgeCategory(dog.BirthDate),
                         WeightKg = dog.WeightKg,
-                        AgeMonths = dog.AgeMonths,
                         ActivityLevel = dog.ActivityLevel,
+                        ActivityName = DogService.CheckActivityName(dog.ActivityLevel),
                         UserId = dog.UserId,
-                        AgeCategory = dog.AgeCategory,
                         IsOnSickLeave = dog.IsOnSickLeave
-                    });
+                            });
             }
             catch(NotFoundException e)
             {
@@ -96,16 +115,20 @@ namespace API.Controllers
             try
             {
                 var dog = await _dogService.Update(id, req);
+                var (years, months) = DogService.CalculateAgeYearsAndMonths(dog.BirthDate);
 
                 return Ok(new DogDto
                 {
                     Id = dog.Id,
                     Name = dog.Name,
+                    BirthDate = dog.BirthDate,
+                    AgeYears = years,
+                    AgeMonths = months,
+                    AgeCategory = DogService.CheckAgeCategory(dog.BirthDate),
                     WeightKg = dog.WeightKg,
-                    AgeMonths = dog.AgeMonths,
                     ActivityLevel = dog.ActivityLevel,
+                    ActivityName = DogService.CheckActivityName(dog.ActivityLevel),
                     UserId = dog.UserId,
-                    AgeCategory = dog.AgeCategory,
                     IsOnSickLeave = dog.IsOnSickLeave                    
                 });
             }
