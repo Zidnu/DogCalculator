@@ -54,6 +54,14 @@ namespace API.Controllers
             }
         }
 
+        // GET api/TrainingLogs/dog/
+        [HttpGet("dog/{dogId}")]
+        public async Task<ActionResult<IEnumerable<TrainingLog>>> GetAllTrainingsByDogId(int dogId)
+        {
+            var logs = await _trainingLogService.GetByDogId(dogId);
+            return Ok(logs);
+        }
+
         // POST api/trainingLogs
         [HttpPost]
         public async Task<ActionResult<TrainingLogDto>> Create(CreateTrainingLogReq req)

@@ -29,12 +29,23 @@ namespace API.Services
             return trainingLog;
         }
 
+        // Get all trainings By Dog ID
+        public async Task<IEnumerable<TrainingLog>> GetByDogId(int dogId)
+        {
+            return await _repository.TrainingLogs
+                .Where(t => t.DogId == dogId)
+                .ToListAsync();
+            
+        }
+
         // Create Training
         public async Task<TrainingLog> Create(CreateTrainingLogReq requestData)
         {
+
             // Tehty tekoälyllä
-            await EnsureDogExists(requestData.DogId);
+            var dog = await EnsureDogExists(requestData.DogId);
             ValidDistance(requestData.DistanceKm);
+            ValidTrainingRules(dog, requestData.DistanceKm);
 
             var date = DateTime.UtcNow;
             if (requestData.Date.HasValue)
@@ -42,7 +53,9 @@ namespace API.Services
                 date = requestData.Date.Value;
             }
             // Tähän asti
+
             var trainingLog = new TrainingLog
+
             {
                 DistanceKm = requestData.DistanceKm,
                 Date = date,
@@ -56,12 +69,15 @@ namespace API.Services
             return trainingLog;
         }
 
+        // Update training
         public async Task<TrainingLog> Update(int id, CreateTrainingLogReq requestData)
         {
             var trainingLog = await GetById(id);
 
-            await EnsureDogExists(requestData.DogId);
+            var dog = await EnsureDogExists(requestData.DogId);
+
             ValidDistance(requestData.DistanceKm);
+            ValidTrainingRules(dog, requestData.DistanceKm);
 
             trainingLog.DistanceKm = requestData.DistanceKm;
             trainingLog.Notes = requestData.Notes;
@@ -77,6 +93,7 @@ namespace API.Services
             return trainingLog;
         }
 
+        // Delete training
         public async Task Delete(int id)
         {
             var trainingLog = await GetById(id);
@@ -86,13 +103,15 @@ namespace API.Services
             await _repository.SaveChangesAsync();
         }
 
-        private async Task EnsureDogExists(int dogId)
+        private async Task<Dog> EnsureDogExists(int dogId)
         {
-            var exists = await _repository.Dogs.AnyAsync(d => d.Id == dogId);
-            if (!exists)
+            var dog = await _repository.Dogs.FirstOrDefaultAsync(d => d.Id == dogId);
+            if (dog == null)
             {
                 throw new NotFoundException($"Dog {dogId} not found");
             }
+
+            return dog;
         }
 
         private static void ValidDistance(double DistanceKm)
@@ -100,6 +119,20 @@ namespace API.Services
             if (DistanceKm <= 0)
             {
                 throw new InvalidException("Distance must be more than 0 km");
+            }
+        }
+
+        private static void ValidTrainingRules(Dog dog, double distanceKm)
+        {
+            if (dog.IsOnSickLeave)
+            {
+                throw new InvalidException($"{dog.Name} is on sick leave and cannot log training!");
+            }
+
+            var ageCategory = DogService.CheckAgeCategory(dog.BirthDate);
+            if (ageCategory == "Puppy" && distanceKm > MaxPuppyDistanceKm)
+            {
+                throw new InvalidException($"{dog.Name} is in puppy category and the limit is {MaxPuppyDistanceKm} per training!");
             }
         }
     }

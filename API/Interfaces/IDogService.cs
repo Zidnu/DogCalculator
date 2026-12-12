@@ -10,5 +10,6 @@ namespace API.Interfaces
         Task<Dog> Create(CreateDogReq req);
         Task Delete(int id);
         Task<Dog> Update(int id, CreateDogReq req);
+        Task<double> GetTotalTrainingKm(int dogId);
     }
 }

@@ -13,7 +13,10 @@ namespace API.Dtos
         public double WeightKg { get; set; }
         public int ActivityLevel { get; set; }
         public string ActivityName { get; set; } = string.Empty;
+        public double TotalTrainingKm { get; set; }
         public bool IsOnSickLeave { get; set; } = false;
+        public string FeedingType { get; set; } = string.Empty;
+        public double DailyKcal { get; set; }
         public int UserId { get; set; }
     }
 }

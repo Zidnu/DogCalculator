@@ -9,6 +9,7 @@ namespace API.Services
 {
     public class DogService(DataContext _repository) : IDogService
     {
+        // Finds all dogs
         public async Task<IEnumerable<Dog>> GetAll()
         {
             return await _repository.Dogs.ToListAsync();
@@ -64,6 +65,15 @@ namespace API.Services
             var dog = await GetById(id);
             var totalMonths = CalculateAgeMonths(req.BirthDate, today);
 
+            var oldActicityLevelCategory = CheckAgeCategory(dog.BirthDate, today);
+            var newActivityLevelCategory = CheckAgeCategory(req.BirthDate, today);
+
+            if (oldActicityLevelCategory != newActivityLevelCategory)
+            {
+                throw new InvalidException 
+                ($"Cannot change dog's age category from {oldActicityLevelCategory} to {newActivityLevelCategory}. Check dog's birthday!");
+            }
+
             dog.Name = req.Name;
             dog.BirthDate = req.BirthDate;
             dog.WeightKg = req.WeightKg;
@@ -74,6 +84,14 @@ namespace API.Services
             await _repository.SaveChangesAsync();
             return dog;
 
+        }
+
+
+        public async Task<double> GetTotalTrainingKm(int dogId)
+        {
+            return await _repository.TrainingLogs
+            .Where(t => t.DogId == dogId)
+            .SumAsync(t => (double?)t.DistanceKm) ?? 0.0;
         }
 
         public async Task Delete(int id)

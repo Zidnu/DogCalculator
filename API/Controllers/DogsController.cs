@@ -9,7 +9,9 @@ namespace API.Controllers
     [ApiController]
     [Route("api/[controller]")]
 
-    public class DogsController(IDogService _dogService) : ControllerBase
+    public class DogsController(IDogService _dogService,
+                                IFeedingService _feedingService)
+                                 : ControllerBase
     {
 
         // GET api/dogs
@@ -18,9 +20,11 @@ namespace API.Controllers
         {
             var dogs = await _dogService.GetAll();
 
-            var dtos = dogs.Select(d =>
+            var dtos = dogs.Select(async d =>
             {
                 var (years, months) = DogService.CalculateAgeYearsAndMonths(d.BirthDate);
+                var totalKm = await _dogService.GetTotalTrainingKm(d.Id);
+                var feeding = await _feedingService.FeedingForDog(d.Id);
             
                 return new DogDto
                 {
@@ -33,8 +37,11 @@ namespace API.Controllers
                     WeightKg = d.WeightKg,
                     ActivityLevel = d.ActivityLevel,
                     ActivityName = DogService.CheckActivityName(d.ActivityLevel),
+                    TotalTrainingKm = totalKm,
                     UserId = d.UserId,
-                    IsOnSickLeave = d.IsOnSickLeave
+                    IsOnSickLeave = d.IsOnSickLeave,
+                    FeedingType = feeding.FeedingType,
+                    DailyKcal = feeding.DailyKcal
                 };
             });
 
@@ -49,6 +56,8 @@ namespace API.Controllers
             {
                 var dog = await _dogService.GetById(id);
                 var (years, months) = DogService.CalculateAgeYearsAndMonths(dog.BirthDate);
+                var totalKm = await _dogService.GetTotalTrainingKm(dog.Id);
+                var feeding = await _feedingService.FeedingForDog(id);
 
                 return Ok(new DogDto 
                 { 
@@ -61,8 +70,11 @@ namespace API.Controllers
                 WeightKg = dog.WeightKg,
                 ActivityLevel = dog.ActivityLevel,
                 ActivityName = DogService.CheckActivityName(dog.ActivityLevel),
+                TotalTrainingKm = totalKm,
                 UserId = dog.UserId,
-                IsOnSickLeave = dog.IsOnSickLeave
+                IsOnSickLeave = dog.IsOnSickLeave,
+                FeedingType = feeding.FeedingType,
+                DailyKcal = feeding.DailyKcal
                 });
             }
             catch (NotFoundException e)
@@ -79,6 +91,8 @@ namespace API.Controllers
             {
                 var dog = await _dogService.Create(req);
                 var (years, months) = DogService.CalculateAgeYearsAndMonths(dog.BirthDate);
+                var totalKm = await _dogService.GetTotalTrainingKm(dog.Id);
+                var feeding = await _feedingService.FeedingForDog(dog.Id);
 
                 return CreatedAtAction(
                     nameof(GetById),
@@ -94,8 +108,11 @@ namespace API.Controllers
                         WeightKg = dog.WeightKg,
                         ActivityLevel = dog.ActivityLevel,
                         ActivityName = DogService.CheckActivityName(dog.ActivityLevel),
+                        TotalTrainingKm = totalKm,
                         UserId = dog.UserId,
-                        IsOnSickLeave = dog.IsOnSickLeave
+                        IsOnSickLeave = dog.IsOnSickLeave,
+                        FeedingType = feeding.FeedingType,
+                        DailyKcal = feeding.DailyKcal
                             });
             }
             catch(NotFoundException e)
@@ -116,6 +133,8 @@ namespace API.Controllers
             {
                 var dog = await _dogService.Update(id, req);
                 var (years, months) = DogService.CalculateAgeYearsAndMonths(dog.BirthDate);
+                var totalkm = await _dogService.GetTotalTrainingKm(dog.Id);
+                var feeding = await _feedingService.FeedingForDog(dog.Id);
 
                 return Ok(new DogDto
                 {
@@ -128,8 +147,11 @@ namespace API.Controllers
                     WeightKg = dog.WeightKg,
                     ActivityLevel = dog.ActivityLevel,
                     ActivityName = DogService.CheckActivityName(dog.ActivityLevel),
+                    TotalTrainingKm = totalkm,
                     UserId = dog.UserId,
-                    IsOnSickLeave = dog.IsOnSickLeave                    
+                    IsOnSickLeave = dog.IsOnSickLeave,
+                    FeedingType = feeding.FeedingType,
+                    DailyKcal = feeding.DailyKcal                    
                 });
             }
             catch (NotFoundException e)

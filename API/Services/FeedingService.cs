@@ -1,0 +1,102 @@
+using API.CustomExceptions;
+using API.Data;
+using API.Dtos;
+using API.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+
+namespace API.Services
+{
+    public class FeedingService(DataContext _repository) : IFeedingService
+    {
+        public async Task<FeedingInfoDto> FeedingForDog(int dogId, DateOnly? date = null)
+        {
+            var dog = await _repository.Dogs.FirstOrDefaultAsync(d => d.Id == dogId);
+            if (dog == null)
+            {
+                throw new NotFoundException($"Dog {dogId} was not found!");
+            }
+
+            // Picking date
+            var targetDate = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
+            // Check age
+            var ageCategory = DogService.CheckAgeCategory(dog.BirthDate);
+            // Check training day with date
+            // AnyAsync tarkistaa booleonin toruusarvon (true/false)
+            var trainingKmDay = await _repository.TrainingLogs
+                .Where(t => t.DogId == dogId && DateOnly.FromDateTime(t.Date) == targetDate)
+                .SumAsync(t => (double?)t.DistanceKm) ?? 0.0;
+
+            var isTrainingDay = trainingKmDay > 0;
+
+            // What dog eats
+            var feedingType = CheckFeedingType(ageCategory, trainingKmDay);
+            // Calculate dogs caloeris
+            var dailyKcal = CalculateDailyKcal(dog.WeightKg, ageCategory, isTrainingDay, trainingKmDay);
+
+            return new FeedingInfoDto
+            {
+                FeedingType = feedingType,
+                IsTrainingDay = isTrainingDay,
+                DailyKcal = dailyKcal
+            };
+        }
+
+        // Checks what dog eats
+        private static string CheckFeedingType(string ageCategory, double trainingKmDay)
+        {
+            if (ageCategory == "Puppy")
+            {
+                return "Puppy Food";
+            }
+            if (ageCategory == "Senior")
+            {
+                if (trainingKmDay >= 20)
+                return "Senior food (Heavy training. Give more food)";
+                if (trainingKmDay > 0)
+                return "Senior food (Normal training)";
+            }
+            if (trainingKmDay > 20)
+            {
+                return "Heavy training. Give more food!";
+            }
+            if (trainingKmDay < 20)
+            {
+                return "Training feeding. Give more food!";
+            }
+            return "Normal food";
+        }
+
+
+        private static double CalculateRer(double weightKg)
+        {
+            return 70.0 * Math.Pow(weightKg, 0.75);
+        }
+
+
+        // Calculate dogs food
+        private static double CalculateDailyKcal(double weightKg, string ageCategory, bool isTrainingDay, double trainingKmDay)
+        {
+            // 
+            var rer = CalculateRer(weightKg);
+            var bonusKcalKm = trainingKmDay * (weightKg * 0.4);
+
+            if(ageCategory == "Puppy")
+            {
+                return Math.Round(rer * 2.5, 0)+ bonusKcalKm;
+            }
+            if (ageCategory == "Senior")
+            {
+                var normalSenior = rer * (isTrainingDay ? 1.5 : 1.3);
+                return Math.Round(normalSenior + bonusKcalKm, 0);
+            }
+            if (ageCategory == "Junior")
+            {
+                return Math.Round(rer * 1.7 + bonusKcalKm, 0);
+            }
+
+            var normalAdult = rer * 1.6;
+            return Math.Round(normalAdult + bonusKcalKm, 0);
+        }
+    }
+}
