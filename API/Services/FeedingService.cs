@@ -56,7 +56,7 @@ namespace API.Services
                 if (trainingKmDay > 0)
                 return "Senior food (Normal training)";
             }
-            if (trainingKmDay > 20)
+            if (trainingKmDay >= 20)
             {
                 return "Heavy training. Give more food!";
             }
@@ -77,13 +77,13 @@ namespace API.Services
         // Calculate dogs food
         private static double CalculateDailyKcal(double weightKg, string ageCategory, bool isTrainingDay, double trainingKmDay)
         {
-            // 
+            // Laskennoissa hyödynnetty tekoälyä
             var rer = CalculateRer(weightKg);
             var bonusKcalKm = trainingKmDay * (weightKg * 0.4);
 
             if(ageCategory == "Puppy")
             {
-                return Math.Round(rer * 2.5, 0)+ bonusKcalKm;
+                return Math.Round(rer * 2.5 + bonusKcalKm, 0);
             }
             if (ageCategory == "Senior")
             {

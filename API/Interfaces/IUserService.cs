@@ -6,5 +6,7 @@ namespace API.Interfaces
     {
         Task<User?> GetByUserName(string username);
         Task<User> Register(string username, string password);
+        Task<string> Login(string username, string password);
+        Task<IEnumerable<User>> GetAll();
     }
 }

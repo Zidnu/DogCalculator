@@ -59,7 +59,16 @@ namespace API.Controllers
         public async Task<ActionResult<IEnumerable<TrainingLog>>> GetAllTrainingsByDogId(int dogId)
         {
             var logs = await _trainingLogService.GetByDogId(dogId);
-            return Ok(logs);
+            var dtos = logs.Select(t => new TrainingLogDto
+            {
+                Id = t.Id,
+                DistanceKm = t.DistanceKm,
+                Date = t.Date,
+                Notes = t.Notes,
+                DogId = t.DogId
+            });
+
+            return Ok(dtos);
         }
 
         // POST api/trainingLogs
@@ -70,6 +79,7 @@ namespace API.Controllers
             {
                 var trainingLog = await _trainingLogService.Create(req);
 
+                // Käytin tekoälyn apuja tässä miten rakennan järkevästi
                 return CreatedAtAction(
                     nameof(GetById),
                     new { id = trainingLog.Id},
@@ -84,7 +94,7 @@ namespace API.Controllers
                 );
             }
 
-            catch(InvalidDataException e)
+            catch(InvalidException e)
             {
                 return Conflict(new {title = "Training must be more than 0 km", detail = e.Message});
             }
@@ -110,6 +120,10 @@ namespace API.Controllers
             catch (NotFoundException e)
             {
                 return NotFound(new { title = "No TrainingLogs available", detail = e.Message});
+            }
+            catch (InvalidException e)
+            {
+                return Conflict(new { title = "Invalid training log data", detail = e.Message});
             }
         }
 
