@@ -59,7 +59,7 @@ namespace API.Services
             var user = await GetByUserName(username);
             if (user == null)
             {
-                throw new NotFoundException("User nor found");
+                throw new NotFoundException("User not found");
             }
 
             var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.Password, password);
@@ -96,5 +96,19 @@ namespace API.Services
             return new JwtSecurityTokenHandler().WriteToken(_token);
 
         }
+
+        // DELETE
+        public async Task Delete(int id)
+        {
+            var user = await _repository.Users.FindAsync(id);
+            if (user == null)
+            {
+                throw new NotFoundException("User not found");
+            }
+
+            _repository.Users.Remove(user);
+            await _repository.SaveChangesAsync();
+        }
+                
     }
 }

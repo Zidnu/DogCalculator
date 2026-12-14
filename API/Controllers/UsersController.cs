@@ -1,9 +1,14 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;
+using API.models;
+using API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration.UserSecrets;
 using Microsoft.Extensions.FileProviders.Physical;
 using Microsoft.IdentityModel.Protocols;
 
@@ -79,6 +84,35 @@ namespace API.Controllers
             {
                 return NotFound(new { title = "User not found", detail = e.Message});
             }
+        }
+
+         // DELETE api/users/5
+        [HttpDelete("{id}")]
+        [Authorize]
+        public async Task<ActionResult> Delete(int id)
+        {
+            try
+            {
+
+                await _userService.Delete(id);
+
+                return NoContent();
+            }
+            catch (NotFoundException e)
+            {
+                return NotFound(new {title = "User not found", detail = e.Message });
+            }
+
+            catch (InvalidException e)
+            {
+                return Conflict(new {title = "Cannot delete user", detail = e.Message });
+            }
+
+            catch(Exception e)
+            {
+                return Problem(detail: e.Message, statusCode: StatusCodes.Status500InternalServerError);
+            }
+
         }
 
     }

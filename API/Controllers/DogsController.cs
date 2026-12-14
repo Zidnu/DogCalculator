@@ -1,8 +1,12 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;
 using API.Models;
-using API.Services;using Microsoft.AspNetCore.Mvc;
+using API.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
@@ -20,13 +24,15 @@ namespace API.Controllers
         {
             var dogs = await _dogService.GetAll();
 
-            var dtos = dogs.Select(async d =>
+            var dtos = new List<DogDto>();
+
+            foreach (var d in dogs)
             {
                 var (years, months) = DogService.CalculateAgeYearsAndMonths(d.BirthDate);
                 var totalKm = await _dogService.GetTotalTrainingKm(d.Id);
                 var feeding = await _feedingService.FeedingForDog(d.Id);
             
-                return new DogDto
+                dtos.Add (new DogDto
                 {
                     Id = d.Id,
                     Name = d.Name,
@@ -42,8 +48,8 @@ namespace API.Controllers
                     IsOnSickLeave = d.IsOnSickLeave,
                     FeedingType = feeding.FeedingType,
                     DailyKcal = feeding.DailyKcal
-                };
-            });
+                });
+            };
 
             return Ok(dtos);
         }
@@ -85,6 +91,7 @@ namespace API.Controllers
 
         // POST api/dogs
         [HttpPost]
+        [Authorize]
         public async Task<ActionResult<DogDto>> Create(CreateDogReq req)
         {
             try
@@ -127,10 +134,18 @@ namespace API.Controllers
 
         // PUT api/dogs/5
         [HttpPut("{id}")]
+        [Authorize]
         public async Task<ActionResult<DogDto>> Update(int id, CreateDogReq req)
         {
             try
             {
+
+                var existingDog = await _dogService.GetById(id);
+                if (!AccessOkDog(existingDog))
+                {
+                    return Forbid();
+                }
+
                 var dog = await _dogService.Update(id, req);
                 var (years, months) = DogService.CalculateAgeYearsAndMonths(dog.BirthDate);
                 var totalkm = await _dogService.GetTotalTrainingKm(dog.Id);
@@ -166,22 +181,29 @@ namespace API.Controllers
 
         // DELETE api/dogs/5
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<ActionResult> Delete(int id)
         {
             try
             {
+                var existingDog =  await _dogService.GetById(id);
+                if (!AccessOkDog(existingDog))
+                {
+                    return Forbid();
+                }
+
                 await _dogService.Delete(id);
 
                 return NoContent();
             }
             catch (NotFoundException e)
             {
-                return NotFound(new {title = "dog not found", detail = e.Message });
+                return NotFound(new {title = "Dog not found", detail = e.Message });
             }
 
             catch (InvalidException e)
             {
-                return Conflict(new {title = "cannot delete dog", detail = e.Message });
+                return Conflict(new {title = "Cannot delete dog", detail = e.Message });
             }
 
             catch(Exception e)
@@ -189,6 +211,23 @@ namespace API.Controllers
                 return Problem(detail: e.Message, statusCode: StatusCodes.Status500InternalServerError);
             }
 
+        }
+
+        // Checks role access
+        private bool AccessOkDog(Dog dog)
+        {
+            var role = User.FindFirstValue(ClaimTypes.Role);
+            if (role == "admin")
+            {
+                return true;
+            }
+
+            var sub = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+            if (int.TryParse(sub, out var userId))
+            {
+                return userId == dog.UserId;
+            }
+            return false;
         }
     }
 
