@@ -15,7 +15,7 @@ namespace API.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("API.Models.Dog", b =>
                 {
@@ -47,6 +47,46 @@ namespace API.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Dogs");
+                });
+
+            modelBuilder.Entity("API.Models.DogTrainingGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DogId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TrainingGroupId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrainingGroupId");
+
+                    b.HasIndex("DogId", "TrainingGroupId")
+                        .IsUnique();
+
+                    b.ToTable("DogTrainingGroups");
+                });
+
+            modelBuilder.Entity("API.Models.TrainingGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TrainingGroups");
                 });
 
             modelBuilder.Entity("API.Models.TrainingLog", b =>
@@ -111,6 +151,25 @@ namespace API.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("API.Models.DogTrainingGroup", b =>
+                {
+                    b.HasOne("API.Models.Dog", "Dog")
+                        .WithMany("DogTrainingGroups")
+                        .HasForeignKey("DogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API.Models.TrainingGroup", "TrainingGroup")
+                        .WithMany("DogTrainingGroups")
+                        .HasForeignKey("TrainingGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dog");
+
+                    b.Navigation("TrainingGroup");
+                });
+
             modelBuilder.Entity("API.Models.TrainingLog", b =>
                 {
                     b.HasOne("API.Models.Dog", "Dog")
@@ -124,7 +183,14 @@ namespace API.Data.Migrations
 
             modelBuilder.Entity("API.Models.Dog", b =>
                 {
+                    b.Navigation("DogTrainingGroups");
+
                     b.Navigation("TrainingLogs");
+                });
+
+            modelBuilder.Entity("API.Models.TrainingGroup", b =>
+                {
+                    b.Navigation("DogTrainingGroups");
                 });
 
             modelBuilder.Entity("API.models.User", b =>

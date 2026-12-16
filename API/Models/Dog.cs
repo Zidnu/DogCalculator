@@ -17,6 +17,8 @@ public class Dog
 
     // List of trainings
     public ICollection<TrainingLog> TrainingLogs { get; set ; } = [];
+    // List of training groups
+    public ICollection<DogTrainingGroup> DogTrainingGroups { get; set; } = new List<DogTrainingGroup>();
 
     
 }
