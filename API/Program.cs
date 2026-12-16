@@ -15,7 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
     var tokenKey = builder.Configuration["TokenKey"] ?? throw new Exception("Token Key Not Found");
-    Console.WriteLine(tokenKey);
+    
 
     o.TokenValidationParameters = new TokenValidationParameters
     {
@@ -29,6 +29,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 });
 
 // Add services to the container.
+builder.Services.AddScoped<ITrainingGroupService, TrainingGroupService>();
 
 builder.Services.AddScoped<IFeedingService, FeedingService>();
 builder.Services.AddScoped<ITrainingLogService, TrainingLogService>();
