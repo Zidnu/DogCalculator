@@ -9,9 +9,11 @@ namespace API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     
+    // Treeniryhmä, n:m relaatio - Dog <-> TrainingGroup
     public class TrainingGroupsController(ITrainingGroupService _trainingGroupService) : ControllerBase
     {
         // GET/api/trainingGroups
+        // Hakee kaikki treeniryhmät ja niihin lisättyjen koirien id:t DTO:na
         [HttpGet]
         public async Task<ActionResult<IEnumerable<TrainingGroupDto>>> GetAll()
         {
@@ -29,6 +31,7 @@ namespace API.Controllers
         }
 
         // GET api/trainingGroups/5
+        // Hakee treeniryhmän id:n perusteella
         [HttpGet("{id}")]
         public async Task<ActionResult<TrainingGroupDto>> GetById(int id)
         {
@@ -48,6 +51,7 @@ namespace API.Controllers
         }
 
         // POST api/trainingGroups
+        // Uuden treeniryhmän luominen
         [HttpPost]
         public async Task<ActionResult<TrainingGroupDto>> Create(CreateTrainingGroupReq req)
         {
@@ -67,9 +71,11 @@ namespace API.Controllers
         }
 
         // POST api/trainingGroups/1/dogs/2
+        // Lisätään olemassa oleva koira treeniryhmään
         [HttpPost("{groupId}/dogs/{dogId}")]
         public async Task<ActionResult> AddDog(int groupId, int dogId)
         {
+            // Tarkistaa löytyy koiraa
             var ok = await _trainingGroupService.AddDog(groupId, dogId);
             if (!ok)
             {
@@ -79,7 +85,8 @@ namespace API.Controllers
             return Ok();
         }
 
-        // RYHMÄN POISTO
+        // DELETE api/trainingGroups
+        // RYHMÄN POISTO id:n perusteella
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {

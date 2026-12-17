@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace API.Dtos
 {
+    // Käyttäjän rekisteröinti
+    // Pakolliset kentät
     public class RegisterReq
     {
         [Required(ErrorMessage = "Käyttäjänimi on pakollinen")]

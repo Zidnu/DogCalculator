@@ -16,6 +16,7 @@ namespace API.Controllers
     public class TrainingLogsController(ITrainingLogService _trainingLogService) : ControllerBase
     {
         // HAETAAN KAIKKI TREENIT
+        // Muutetaan TraniningLogDto olioiksi
         // GET api/trainingLogs
         [HttpGet]
         public async Task<ActionResult<IEnumerable<TrainingLogDto>>> GetAll()
@@ -60,6 +61,7 @@ namespace API.Controllers
         }
 
         // HAETAAN KOIRAN ID:LLÄ TREENI
+        // Palauttaa DTO listaa
         // GET api/TrainingLogs/dog/
         [HttpGet("dog/{dogId}")]
         public async Task<ActionResult<IEnumerable<TrainingLog>>> GetAllTrainingsByDogId(int dogId)
@@ -78,6 +80,8 @@ namespace API.Controllers
         }
 
         // TREENIN LUOMINEN
+        // Sisältää sääntöjä: matka, sairasloma, pentu
+        // -> TrainingLogService
         // POST api/trainingLogs
         [HttpPost]
         [Authorize]
@@ -109,6 +113,7 @@ namespace API.Controllers
         }
 
         // TREENIN MUOKKAUS
+        // Käyttäjllä täytyy olla oikeus
         // PUT api/trainingLog/5
         [HttpPut("{id}")]
         [Authorize]
@@ -144,6 +149,7 @@ namespace API.Controllers
         }
 
         // TREENIN POISTO
+        // Käyttäjällä täytyy olla oikeus
         // DELETE api/trainingLogs/5
         [HttpDelete("{id}")]
         [Authorize]
@@ -172,6 +178,7 @@ namespace API.Controllers
         }
 
         // Checks Role Access
+        // Onko käyttäjä admin vai omistaja
         private bool AccessOkTrainingLog(TrainingLog log)
         {
             var role = User.FindFirstValue(ClaimTypes.Role);

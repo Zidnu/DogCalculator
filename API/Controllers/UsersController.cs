@@ -8,9 +8,7 @@ using API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration.UserSecrets;
-using Microsoft.Extensions.FileProviders.Physical;
-using Microsoft.IdentityModel.Protocols;
+
 
 namespace API.Controllers
 {
@@ -19,7 +17,7 @@ namespace API.Controllers
 
     public class UsersController(IUserService _userService) : ControllerBase
     {
-
+        // Käyttäjien haku - palauttaa käyttäjät DTO muodossa
         [HttpGet]
         [Authorize]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetAll()
@@ -41,6 +39,7 @@ namespace API.Controllers
         }
 
         // REGISTER
+        // Uuden käyttäjän rekisteröiminen, salasanan hashaus servicessä
         [HttpPost("register")]
     
         public async Task<ActionResult<RegisterRes>> Register(RegisterReq requestData)
@@ -56,6 +55,7 @@ namespace API.Controllers
                 };
             }
 
+            // Exceptionit
             catch (UserRegistrationsException e)
             {
                 return Conflict(new { title = "Error creating user", detail = e.Message});
@@ -71,6 +71,7 @@ namespace API.Controllers
         }
 
         // LOGIN
+        // Kirjautuminen ja JWT tokenin palautus
         [HttpPost("login")]
         public async Task<ActionResult<LoginRes>> Login (LoginReq requestData)
         {
@@ -80,6 +81,7 @@ namespace API.Controllers
 
                 return new LoginRes { Token = token };
             }
+            // Käyttäjä ei löydy tai ss ei täsmää
             catch (NotFoundException e)
             {
                 return NotFound(new { title = "User not found", detail = e.Message});
@@ -87,6 +89,7 @@ namespace API.Controllers
         }
 
          // DELETE api/users/5
+         // Käyttäjän poistaminen id:llä, vaatii autentikoinnin
         [HttpDelete("{id}")]
         [Authorize]
         public async Task<ActionResult> Delete(int id)

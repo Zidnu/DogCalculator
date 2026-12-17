@@ -3,6 +3,7 @@ using API.Models;
 
 namespace API.Interfaces
 {
+    // Rajapinta treeniryhmien hallintaan, n:m ralaatio - koira
     public interface ITrainingGroupService
     {
         Task<IEnumerable<TrainingGroup>> GetAll();

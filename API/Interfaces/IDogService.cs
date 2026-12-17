@@ -3,6 +3,8 @@ using API.Models;
 
 namespace API.Interfaces
 {
+    // Rajapinta koirien hallintaan ja
+    // treenikilometrien laskentaan
     public interface IDogService
     {
         Task<IEnumerable<Dog>> GetAll();

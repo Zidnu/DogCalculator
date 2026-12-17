@@ -12,8 +12,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace API.Services
 {
+    // Käyttäjän haku, rekisteröinti, JWT kirjautuminen, poisto
     public class UserService(DataContext _repository, IPasswordHasher<User> _passwordHasher, IConfiguration _config) : IUserService
     {
+        // Käyttäjän hakeminen käyttäjänimen perusteella
         public async Task <User?> GetByUserName(string username)
         {
             var user = await _repository.Users.FirstOrDefaultAsync( u => u.UserName.ToLower() == username.ToLower());
@@ -22,6 +24,8 @@ namespace API.Services
 
 
         // REGISTER
+        // Käyttäjän rekisteröityminen
+        // Käyttäjänimen tulee olla uniikki ja hashaa ss
         public async Task<User> Register(string username, string password)
         {
             var existingUser = await GetByUserName(username);
@@ -37,6 +41,7 @@ namespace API.Services
                 Password = ""
             };
 
+            // Salasanan hashaus ennen tietokantaan tallentamista
             user.Password = _passwordHasher.HashPassword(user, password);
 
             await _repository.Users.AddAsync(user);
@@ -45,6 +50,7 @@ namespace API.Services
             return user;
         }
 
+        // Palauttaa käyttäjät -> ei muutoksia
         public async Task<IEnumerable<User>> GetAll()
         {
             var users = await _repository.Users.AsNoTracking().ToListAsync();
@@ -54,6 +60,7 @@ namespace API.Services
 
 
         // LOGIN
+        // Varmistaa TokenKey avaimen ja luo JWT tokenin
         public async Task<string> Login (string username, string password)
         {
             var user = await GetByUserName(username);
@@ -75,6 +82,7 @@ namespace API.Services
                 throw new Exception("Token Key not set");
             }
 
+            // Varmistaa että tokenKey on riittävän pitkä
             if (tokenKey.Length < 65)
             {
                 throw new Exception("Invalid Token Key, must be at least 65 charachters in lenght");
@@ -84,6 +92,7 @@ namespace API.Services
 
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);
 
+            // Sisällyttää tokeniin käyttäjän
             var claims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
@@ -98,6 +107,7 @@ namespace API.Services
         }
 
         // DELETE
+        // Poistaa käyttäjän id:n perusteella
         public async Task Delete(int id)
         {
             var user = await _repository.Users.FindAsync(id);

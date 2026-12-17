@@ -1,6 +1,7 @@
 namespace API.Dtos
 {
     // Feeding info
+    // Ruokinnan laskenta
     public class FeedingInfoDto
     {
         // Type of feeding

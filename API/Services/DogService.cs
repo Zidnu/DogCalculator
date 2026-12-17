@@ -27,6 +27,8 @@ namespace API.Services
             return dog;
         }
 
+        // Luo uuden koiran
+        // Tarkistaa syntymäpäivän ja omistajan olemassaolon
         public async Task<Dog> Create(CreateDogReq req)
         {
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -56,6 +58,9 @@ namespace API.Services
             await _repository.SaveChangesAsync();
             return dog;
         }
+
+        // Koiran tietojen päivittäminen
+        // Estää ikäluokan vahingot
         public async Task<Dog> Update(int id, CreateDogReq req)
         {
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -86,7 +91,8 @@ namespace API.Services
 
         }
 
-
+        // Laskee koiran treenilokien yhteiskm 
+        // Palauttaa 0.0, jos ei ole mtn
         public async Task<double> GetTotalTrainingKm(int dogId)
         {
             return await _repository.TrainingLogs
@@ -94,6 +100,7 @@ namespace API.Services
             .SumAsync(t => (double?)t.DistanceKm) ?? 0.0;
         }
 
+        // Poistaa koiran id:n perusteella
         public async Task Delete(int id)
         {
             var dog = await GetById(id);
@@ -101,7 +108,7 @@ namespace API.Services
             await _repository.SaveChangesAsync();
         }
 
-
+        // Laskee koiran iän kuukausina
         public static int CalculateAgeMonths(DateOnly birthDate, DateOnly? asOfDate = null)
         {
             var today = asOfDate ?? DateOnly.FromDateTime(DateTime.UtcNow);
@@ -116,7 +123,7 @@ namespace API.Services
         }
 
 
-
+        // Muuttaa kuukaudet vuosiksi ja kuukausiksi
         public static (int Years, int Months) CalculateAgeYearsAndMonths(DateOnly birthDate, DateOnly? asOfDate = null)
         {
             var totalMonths = CalculateAgeMonths(birthDate, asOfDate);
@@ -125,9 +132,8 @@ namespace API.Services
         }
 
 
-
-
         // Checks dogs category in months
+        // Jakaa koirat luokkiin kuukausien perusteella
         public static string CheckAgeCategory(DateOnly birthDate, DateOnly? asOfDate = null)
         {
             var ageMonths = CalculateAgeMonths(birthDate, asOfDate);
@@ -151,6 +157,7 @@ namespace API.Services
         // -> static void: Tapahtuu heti muistissa ilman odottamista
         // -> async Task: Tekee kyselyn tietokantaan, mikä vie aikaa -> Odotetaan await:lla
         // Checks dogs age
+        // Estää syntymäpäivän laittamisen tulevaisuuteen
         private static void ValidBirthDate(DateOnly birthDate, DateOnly today)
         {
             if(birthDate > today)
@@ -181,6 +188,7 @@ namespace API.Services
             return 3;
         }
 
+        // Selitteet aktiivisuustasoille
         public static string CheckActivityName(int ActivityLevel) => ActivityLevel switch
         {
             1 => "Puppy not in training",

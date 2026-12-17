@@ -1,5 +1,7 @@
 namespace API.Dtos
 {
+    // Palautuu rajapinnasta ulos
+    // Koiran tiedot
     public class DogDto
     {
         public int Id { get; set; }

@@ -2,6 +2,8 @@ using API.models;
 
 namespace API.Interfaces
 {
+    // Rajapinta käyttäjätietoihin
+    // Haku, rekisteröinti, kirjautiminen, poistaminen
     public interface IUserService
     {
         Task<User?> GetByUserName (string username);

@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API.Models
 {
+    // Käyttäjämalli
+    // Käyttäjänimen täytyy olla uniikki
     [Index(nameof(UserName), IsUnique = true)]
 
     public class AppUser

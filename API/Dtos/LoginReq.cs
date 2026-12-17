@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace API.Dtos
 {
+    // Sisäänkirjautuminen
     public class LoginReq
     {
         [Required]

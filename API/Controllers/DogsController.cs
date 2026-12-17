@@ -13,12 +13,15 @@ namespace API.Controllers
     [ApiController]
     [Route("api/[controller]")]
 
+    // ikä-/aktiivisuuslaskenta, ruokintatietojen yhdistäminen DogDto-malliin
     public class DogsController(IDogService _dogService,
                                 IFeedingService _feedingService)
                                  : ControllerBase
     {
 
         // GET api/dogs
+        //Hakee kaikki koirat
+        // Täydentää jokaisen DTO:n iällä, kokonaiskilometreillä ja ruokintatiedoilla
         [HttpGet]
         public async Task<ActionResult<IEnumerable<DogDto>>> GetAll()
         {
@@ -55,6 +58,7 @@ namespace API.Controllers
         }
 
         // GET api/dogs/5
+        // Hakee yksittäisen koiran tiedot, laskee ajantasaisen ruokinnan ja treenit
         [HttpGet("{id}")]
         public async Task<ActionResult<DogDto>> GetById(int id)
         {
@@ -90,6 +94,9 @@ namespace API.Controllers
         }
 
         // POST api/dogs
+        // Lisää uuden koiran järjestelmään 
+        // Vaatii kirjautumisen
+        // Varsinaiset validoinnit DogServicessä
         [HttpPost]
         [Authorize]
         public async Task<ActionResult<DogDto>> Create(CreateDogReq req)
@@ -133,13 +140,14 @@ namespace API.Controllers
         }
 
         // PUT api/dogs/5
+        // Päivittää koiran tiedot - Täytyy olla admin tai koiran omistaja
         [HttpPut("{id}")]
         [Authorize]
         public async Task<ActionResult<DogDto>> Update(int id, CreateDogReq req)
         {
             try
             {
-
+                // Tarkistaa oikeudet ennen päivittämistä
                 var existingDog = await _dogService.GetById(id);
                 if (!AccessOkDog(existingDog))
                 {
@@ -180,12 +188,14 @@ namespace API.Controllers
         }
 
         // DELETE api/dogs/5
+        // Koiran poistaminen - Täytyy olla admin tai koiran omistaja
         [HttpDelete("{id}")]
         [Authorize]
         public async Task<ActionResult> Delete(int id)
         {
             try
             {
+                // Käyttöoikeuden tarkistaminen ennen poistamista
                 var existingDog =  await _dogService.GetById(id);
                 if (!AccessOkDog(existingDog))
                 {
@@ -214,6 +224,7 @@ namespace API.Controllers
         }
 
         // Checks role access
+        // Käyttöoikeuen tarkistaminen booleonilla: admin/omistaja
         private bool AccessOkDog(Dog dog)
         {
             var role = User.FindFirstValue(ClaimTypes.Role);

@@ -7,8 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API.Services
 {
+    // Laskee koiran päivittäisen ruokintatyypin ja kalorit iän ja treenin perusteella
     public class FeedingService(DataContext _repository) : IFeedingService
     {
+        // Päivän treenikilometrit ja laskee ruokintatarpeet
         public async Task<FeedingInfoDto> FeedingForDog(int dogId, DateOnly? date = null)
         {
             var dog = await _repository.Dogs.FirstOrDefaultAsync(d => d.Id == dogId);
@@ -23,6 +25,7 @@ namespace API.Services
             var ageCategory = DogService.CheckAgeCategory(dog.BirthDate);
             // Check training day with date
             // AnyAsync tarkistaa booleonin toruusarvon (true/false)
+            // Treenikilometrien laskenta yhteen
             var trainingKmDay = await _repository.TrainingLogs
                 .Where(t => t.DogId == dogId && DateOnly.FromDateTime(t.Date) == targetDate)
                 .SumAsync(t => (double?)t.DistanceKm) ?? 0.0;
@@ -43,6 +46,7 @@ namespace API.Services
         }
 
         // Checks what dog eats
+        // Valitaan ruokintatyyppi iän ja päivän treenien kilometrien mukaan
         private static string CheckFeedingType(string ageCategory, double trainingKmDay)
         {
             if (ageCategory == "Puppy")
@@ -53,6 +57,7 @@ namespace API.Services
             {
                 if (trainingKmDay >= 20)
                 return "Senior food (Heavy training. Give more food)";
+
                 if (trainingKmDay > 0)
                 return "Senior food (Normal training)";
             }
@@ -67,7 +72,8 @@ namespace API.Services
             return "Normal food";
         }
 
-
+        // Peruslepoenergia - rer
+        // Lasketaan painon mukaan
         private static double CalculateRer(double weightKg)
         {
             return 70.0 * Math.Pow(weightKg, 0.75);
@@ -75,6 +81,8 @@ namespace API.Services
 
 
         // Calculate dogs food
+        // Laskee päivittäisen kaloritarpeen
+        // rer, ikäluokka, treeni
         private static double CalculateDailyKcal(double weightKg, string ageCategory, bool isTrainingDay, double trainingKmDay)
         {
             // Laskennoissa hyödynnetty tekoälyä

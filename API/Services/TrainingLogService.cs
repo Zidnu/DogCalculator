@@ -8,9 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API.Services
 {
+    // Matka, sairausloma ja pentu säännöt
     public class TrainingLogService(DataContext _repository) : ITrainingLogService
     {
+        // Pennun max km määrä
         private const double MaxPuppyDistanceKm = 10.0;
+        // Hakee treenilokit
         public async Task<IEnumerable<TrainingLog>> GetAll()
         {
             return await _repository.TrainingLogs.ToListAsync();
@@ -43,6 +46,7 @@ namespace API.Services
         {
 
             // Tehty tekoälyllä
+            // Tarkistaa onko koiraa olemassa ja säännöt
             var dog = await EnsureDogExists(requestData.DogId);
             ValidDistance(requestData.DistanceKm);
             ValidTrainingRules(dog, requestData.DistanceKm);
@@ -70,6 +74,7 @@ namespace API.Services
         }
 
         // Update training
+        // Olemasa olevalle koiralle treenilokien päivitys
         public async Task<TrainingLog> Update(int id, CreateTrainingLogReq requestData)
         {
             var trainingLog = await GetById(id);
@@ -94,6 +99,7 @@ namespace API.Services
         }
 
         // Delete training
+        // Poistaa treenin id:n perusteella
         public async Task Delete(int id)
         {
             var trainingLog = await GetById(id);
@@ -103,6 +109,7 @@ namespace API.Services
             await _repository.SaveChangesAsync();
         }
 
+        // Varmistaa että koira on olemassa  ennen treenin kirjaamista
         private async Task<Dog> EnsureDogExists(int dogId)
         {
             var dog = await _repository.Dogs.FirstOrDefaultAsync(d => d.Id == dogId);
@@ -114,6 +121,8 @@ namespace API.Services
             return dog;
         }
 
+        // Tarkistaa treenin
+        // Oltava enemmän kuin 0km
         private static void ValidDistance(double DistanceKm)
         {
             if (DistanceKm <= 0)
@@ -122,6 +131,8 @@ namespace API.Services
             }
         }
 
+        // Treenin estäminen mikäli koira on sairauslomalla tai
+        // Rajoittaa treenin pituutta pennulla
         private static void ValidTrainingRules(Dog dog, double distanceKm)
         {
             if (dog.IsOnSickLeave)

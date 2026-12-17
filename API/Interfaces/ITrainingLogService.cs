@@ -3,6 +3,8 @@ using API.Models;
 
 namespace API.Interfaces
 {
+    // Rajapinta treenilokiin
+    // haku, luonti, muokkaus, poistaminen
     public interface ITrainingLogService
     {
         // Finds all trainings

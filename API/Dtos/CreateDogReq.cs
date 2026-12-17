@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace API.Dtos
 {
+    // Malli koiran luomiseen ja päivittämiseen
+    // Vain nimi pakollinen
     public class CreateDogReq
     {
         // Name
